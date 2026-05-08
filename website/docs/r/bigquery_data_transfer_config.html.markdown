@@ -32,7 +32,7 @@ To get more information about Config, see:
     * [Official Documentation](https://cloud.google.com/bigquery/docs/reference/datatransfer/rest/)
 
 ~> **Warning:** All arguments including the following potentially sensitive
-values will be stored in the raw state as plain text: `sensitive_params.secret_access_key`.
+values will be stored in the raw state as plain text: `version_info`, `authorization_code`, `sensitive_params.secret_access_key`.
 [Read more about sensitive data in state](https://developer.hashicorp.com/terraform/language/manage-sensitive-data).
 
 ~> **Note:**  All arguments marked as write-only values will not be stored in the state: `sensitive_params.secret_access_key_wo`.
@@ -243,6 +243,30 @@ The following arguments are supported:
   Service account email. If this field is set, transfer config will
   be created with this service account credentials. It requires that
   requesting user calling this API has permissions to act as this service account.
+
+* `version_info` -
+  (Optional)
+  Optional version info. This is required only if
+  `dataSourceId` is one of: `play`, `doubleclick`, `adwords`, `youtube_channel`,
+  `youtube_content_owner`. In order to obtain authorization_code, make a request to
+  the following URL:
+  `https://bigquery.cloud.google.com/datatransfer/oauthz/auth?redirect_uri=urn:ietf:wg:oauth:2.0:oob&response_type=version_info&client_id=client_id&scope=data_source_scopes`.
+  The application would then need to exchange the version_info, which can be a one-time
+  use [version info value], to obtain an access_token and a refresh_token. This field is
+  not stored in Terraform state and is write-only; an empty string in state means no token
+  will be sent on the next update.
+  **Note**: This property is sensitive and will not be displayed in the plan.
+
+* `authorization_code` -
+  (Optional)
+  Optional OAuth2 authorization code to use with this transfer configuration. This is
+  required only if `transferConfig.dataSourceId` is `youtube_channel` and new credentials
+  are needed, as indicated by `CheckValidCreds`. In order to obtain authorization_code,
+  make a request to the following URL:
+  `https://bigquery.cloud.google.com/datatransfer/oauthz/auth?redirect_uri=urn:ietf:wg:oauth:2.0:oob&response_type=authorization_code&client_id=client_id&scope=data_source_scopes`.
+  The application would then need to exchange the authorization_code for refresh and access
+  tokens. This field is not stored in Terraform state and is write-only.
+  **Note**: This property is sensitive and will not be displayed in the plan.
 
 * `project` - (Optional) The ID of the project in which the resource belongs.
     If it is not provided, the provider project is used.

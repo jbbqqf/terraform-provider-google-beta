@@ -7,6 +7,8 @@ api_service_name: bigquerydatatransfer.googleapis.com
 api_version: v1
 api_resource_type_kind: TransferConfig
 fields:
+    - field: authorization_code
+      provider_only: true
     - api_field: dataRefreshWindowDays
     - api_field: dataSourceId
     - api_field: destinationDatasetId
@@ -30,4 +32,6 @@ fields:
     - field: sensitive_params.secret_access_key_wo_version
       provider_only: true
     - field: service_account_name
+      provider_only: true
+    - field: version_info
       provider_only: true
