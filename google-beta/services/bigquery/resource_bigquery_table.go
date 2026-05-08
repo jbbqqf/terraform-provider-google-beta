@@ -879,6 +879,15 @@ func ResourceBigQueryTable() *schema.Resource {
 										ValidateFunc: validation.StringInSlice([]string{"POSITION", "NAME"}, false),
 										Description:  `Specifies how source columns are matched to the table schema. Valid values are POSITION (columns matched by position, assuming same ordering) or NAME (columns matched by name, reads header row and reorders columns to align with schema field names).`,
 									},
+									// PreserveAsciiControlCharacters: [Optional] Indicates if the
+									// embedded ASCII control characters (the first 32 chars in the
+									// ASCII table, from '\x00' to '\x1F') are preserved.
+									"preserve_ascii_control_characters": {
+										Type:        schema.TypeBool,
+										Optional:    true,
+										Default:     false,
+										Description: `Indicates if the embedded ASCII control characters (the first 32 characters in the ASCII-table, from '\x00' to '\x1F') are preserved.`,
+									},
 								},
 							},
 						},
@@ -2807,12 +2816,16 @@ func expandCsvOptions(configured interface{}) *bigquery.CsvOptions {
 		opts.SourceColumnMatch = v.(string)
 	}
 
+	if v, ok := raw["preserve_ascii_control_characters"]; ok {
+		opts.PreserveAsciiControlCharacters = v.(bool)
+	}
+
 	if v, ok := raw["quote"]; ok {
 		quote := v.(string)
 		opts.Quote = &quote
 	}
 
-	opts.ForceSendFields = []string{"Quote"}
+	opts.ForceSendFields = []string{"Quote", "PreserveAsciiControlCharacters"}
 
 	return opts
 }
@@ -2843,6 +2856,8 @@ func flattenCsvOptions(opts *bigquery.CsvOptions) []map[string]interface{} {
 	if opts.SourceColumnMatch != "" {
 		result["source_column_match"] = opts.SourceColumnMatch
 	}
+
+	result["preserve_ascii_control_characters"] = opts.PreserveAsciiControlCharacters
 
 	if opts.Quote != nil {
 		result["quote"] = *opts.Quote

@@ -345,6 +345,10 @@ The following arguments are supported:
     If not set, a default is chosen based on how the schema is provided: when
     autodetect is used, columns are matched by name; otherwise, by position.
 
+* `preserve_ascii_control_characters` - (Optional) Indicates if the embedded ASCII
+    control characters (the first 32 characters in the ASCII-table, from `\x00` to
+    `\x1F`) are preserved.
+
 <a name="nested_bigtable_options"></a>The `bigtable_options` block supports:
 
 * `column_family` - (Optional) A list of column families to expose in the table schema along with their types. This list restricts the column families that can be referenced in queries and specifies their value types. You can use this list to do type conversions - see the 'type' field for more details. If you leave this list empty, all column families are present in the table schema and their values are read as BYTES. During a query only the column families referenced in that query are read from Bigtable.  Structure is [documented below](#nested_column_family).
