@@ -373,6 +373,7 @@ type WorkflowTemplatePlacementManagedClusterConfig struct {
 	EndpointConfig        *WorkflowTemplatePlacementManagedClusterConfigEndpointConfig         `json:"endpointConfig"`
 	GkeClusterConfig      *WorkflowTemplatePlacementManagedClusterConfigGkeClusterConfig       `json:"gkeClusterConfig"`
 	MetastoreConfig       *WorkflowTemplatePlacementManagedClusterConfigMetastoreConfig        `json:"metastoreConfig"`
+	DataprocMetricConfig  *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig   `json:"dataprocMetricConfig"`
 }
 
 type jsonWorkflowTemplatePlacementManagedClusterConfig WorkflowTemplatePlacementManagedClusterConfig
@@ -419,6 +420,8 @@ func (r *WorkflowTemplatePlacementManagedClusterConfig) UnmarshalJSON(data []byt
 		r.GkeClusterConfig = res.GkeClusterConfig
 
 		r.MetastoreConfig = res.MetastoreConfig
+
+		r.DataprocMetricConfig = res.DataprocMetricConfig
 
 	}
 	return nil
@@ -1908,6 +1911,101 @@ func (r *WorkflowTemplatePlacementManagedClusterConfigMetastoreConfig) String() 
 }
 
 func (r *WorkflowTemplatePlacementManagedClusterConfigMetastoreConfig) HashCode() string {
+	// Placeholder for a more complex hash method that handles ordering, etc
+	// Hash resource body for easy comparison later
+	hash := sha256.Sum256([]byte(r.String()))
+	return fmt.Sprintf("%x", hash)
+}
+
+type WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig struct {
+	empty   bool                                                                      `json:"-"`
+	Metrics []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics `json:"metrics"`
+}
+
+type jsonWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig
+
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig) UnmarshalJSON(data []byte) error {
+	var res jsonWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig
+	if err := json.Unmarshal(data, &res); err != nil {
+		return err
+	}
+
+	var m map[string]interface{}
+	json.Unmarshal(data, &m)
+
+	if len(m) == 0 {
+		*r = *EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig
+	} else {
+
+		r.Metrics = res.Metrics
+
+	}
+	return nil
+}
+
+// This object is used to assert a desired state where this WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig is
+// empty. Go lacks global const objects, but this object should be treated
+// as one. Modifying this object will have undesirable results.
+var EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig = &WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig{empty: true}
+
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig) Empty() bool {
+	return r.empty
+}
+
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig) String() string {
+	return dcl.SprintResource(r)
+}
+
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig) HashCode() string {
+	// Placeholder for a more complex hash method that handles ordering, etc
+	// Hash resource body for easy comparison later
+	hash := sha256.Sum256([]byte(r.String()))
+	return fmt.Sprintf("%x", hash)
+}
+
+type WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics struct {
+	empty            bool     `json:"-"`
+	MetricSource     *string  `json:"metricSource"`
+	MetricOverrides  []string `json:"metricOverrides"`
+}
+
+type jsonWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics
+
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) UnmarshalJSON(data []byte) error {
+	var res jsonWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics
+	if err := json.Unmarshal(data, &res); err != nil {
+		return err
+	}
+
+	var m map[string]interface{}
+	json.Unmarshal(data, &m)
+
+	if len(m) == 0 {
+		*r = *EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics
+	} else {
+
+		r.MetricSource = res.MetricSource
+
+		r.MetricOverrides = res.MetricOverrides
+
+	}
+	return nil
+}
+
+// This object is used to assert a desired state where this WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics is
+// empty. Go lacks global const objects, but this object should be treated
+// as one. Modifying this object will have undesirable results.
+var EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics = &WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics{empty: true}
+
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) Empty() bool {
+	return r.empty
+}
+
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) String() string {
+	return dcl.SprintResource(r)
+}
+
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) HashCode() string {
 	// Placeholder for a more complex hash method that handles ordering, etc
 	// Hash resource body for easy comparison later
 	hash := sha256.Sum256([]byte(r.String()))

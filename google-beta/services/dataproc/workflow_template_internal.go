@@ -147,6 +147,11 @@ func (r *WorkflowTemplatePlacementManagedClusterConfig) validate() error {
 			return err
 		}
 	}
+	if !dcl.IsEmptyValueIndirect(r.DataprocMetricConfig) {
+		if err := r.DataprocMetricConfig.validate(); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 func (r *WorkflowTemplatePlacementManagedClusterConfigGceClusterConfig) validate() error {
@@ -287,6 +292,15 @@ func (r *WorkflowTemplatePlacementManagedClusterConfigGkeClusterConfigNamespaced
 }
 func (r *WorkflowTemplatePlacementManagedClusterConfigMetastoreConfig) validate() error {
 	if err := dcl.Required(r, "dataprocMetastoreService"); err != nil {
+		return err
+	}
+	return nil
+}
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig) validate() error {
+	return nil
+}
+func (r *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) validate() error {
+	if err := dcl.Required(r, "metricSource"); err != nil {
 		return err
 	}
 	return nil
@@ -1326,6 +1340,7 @@ func canonicalizeWorkflowTemplatePlacementManagedClusterConfig(des, initial *Wor
 	cDes.EndpointConfig = canonicalizeWorkflowTemplatePlacementManagedClusterConfigEndpointConfig(des.EndpointConfig, initial.EndpointConfig, opts...)
 	cDes.GkeClusterConfig = canonicalizeWorkflowTemplatePlacementManagedClusterConfigGkeClusterConfig(des.GkeClusterConfig, initial.GkeClusterConfig, opts...)
 	cDes.MetastoreConfig = canonicalizeWorkflowTemplatePlacementManagedClusterConfigMetastoreConfig(des.MetastoreConfig, initial.MetastoreConfig, opts...)
+	cDes.DataprocMetricConfig = canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(des.DataprocMetricConfig, initial.DataprocMetricConfig, opts...)
 
 	return cDes
 }
@@ -1385,6 +1400,7 @@ func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfig(c *DclClient, 
 	nw.EndpointConfig = canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigEndpointConfig(c, des.EndpointConfig, nw.EndpointConfig)
 	nw.GkeClusterConfig = canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigGkeClusterConfig(c, des.GkeClusterConfig, nw.GkeClusterConfig)
 	nw.MetastoreConfig = canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigMetastoreConfig(c, des.MetastoreConfig, nw.MetastoreConfig)
+	nw.DataprocMetricConfig = canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c, des.DataprocMetricConfig, nw.DataprocMetricConfig)
 
 	return nw
 }
@@ -4986,6 +5002,244 @@ func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigMetastoreConfig
 	for i, d := range des {
 		n := nw[i]
 		items = append(items, *canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigMetastoreConfig(c, &d, &n))
+	}
+
+	return items
+}
+
+func canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(des, initial *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig, opts ...dcl.ApplyOption) *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig {
+	if des == nil {
+		return initial
+	}
+	if des.empty {
+		return des
+	}
+
+	if initial == nil {
+		return des
+	}
+
+	cDes := &WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig{}
+
+	cDes.Metrics = canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice(des.Metrics, initial.Metrics, opts...)
+
+	return cDes
+}
+
+func canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigSlice(des, initial []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig, opts ...dcl.ApplyOption) []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig {
+	if dcl.IsEmptyValueIndirect(des) {
+		return initial
+	}
+
+	if len(des) != len(initial) {
+
+		items := make([]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig, 0, len(des))
+		for _, d := range des {
+			cd := canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(&d, nil, opts...)
+			if cd != nil {
+				items = append(items, *cd)
+			}
+		}
+		return items
+	}
+
+	items := make([]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig, 0, len(des))
+	for i, d := range des {
+		cd := canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(&d, &initial[i], opts...)
+		if cd != nil {
+			items = append(items, *cd)
+		}
+	}
+	return items
+
+}
+
+func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c *DclClient, des, nw *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig) *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig {
+
+	if des == nil {
+		return nw
+	}
+
+	if nw == nil {
+		if dcl.IsEmptyValueIndirect(des) {
+			c.Config.Logger.Info("Found explicitly empty value for WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig while comparing non-nil desired to nil actual.  Returning desired object.")
+			return des
+		}
+		return nil
+	}
+
+	nw.Metrics = canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice(c, des.Metrics, nw.Metrics)
+
+	return nw
+}
+
+func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigSet(c *DclClient, des, nw []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig) []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig {
+	if des == nil {
+		return nw
+	}
+
+	// Find the elements in des that are also in nw and canonicalize them. Remove matched elements from nw.
+	var items []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig
+	for _, d := range des {
+		matchedIndex := -1
+		for i, n := range nw {
+			if diffs, _ := compareWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigNewStyle(&d, &n, dcl.FieldName{}); len(diffs) == 0 {
+				matchedIndex = i
+				break
+			}
+		}
+		if matchedIndex != -1 {
+			items = append(items, *canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c, &d, &nw[matchedIndex]))
+			nw = append(nw[:matchedIndex], nw[matchedIndex+1:]...)
+		}
+	}
+	// Also include elements in nw that are not matched in des.
+	items = append(items, nw...)
+
+	return items
+}
+
+func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigSlice(c *DclClient, des, nw []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig) []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig {
+	if des == nil {
+		return nw
+	}
+
+	// Lengths are unequal. A diff will occur later, so we shouldn't canonicalize.
+	// Return the original array.
+	if len(des) != len(nw) {
+		return nw
+	}
+
+	var items []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig
+	for i, d := range des {
+		n := nw[i]
+		items = append(items, *canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c, &d, &n))
+	}
+
+	return items
+}
+
+func canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(des, initial *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, opts ...dcl.ApplyOption) *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+	if des == nil {
+		return initial
+	}
+	if des.empty {
+		return des
+	}
+
+	if initial == nil {
+		return des
+	}
+
+	cDes := &WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics{}
+
+	if dcl.StringCanonicalize(des.MetricSource, initial.MetricSource) || dcl.IsZeroValue(des.MetricSource) {
+		cDes.MetricSource = initial.MetricSource
+	} else {
+		cDes.MetricSource = des.MetricSource
+	}
+	if dcl.StringArrayCanonicalize(des.MetricOverrides, initial.MetricOverrides) {
+		cDes.MetricOverrides = initial.MetricOverrides
+	} else {
+		cDes.MetricOverrides = des.MetricOverrides
+	}
+
+	return cDes
+}
+
+func canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice(des, initial []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, opts ...dcl.ApplyOption) []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+	if des == nil {
+		return initial
+	}
+
+	if len(des) != len(initial) {
+
+		items := make([]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, 0, len(des))
+		for _, d := range des {
+			cd := canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(&d, nil, opts...)
+			if cd != nil {
+				items = append(items, *cd)
+			}
+		}
+		return items
+	}
+
+	items := make([]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, 0, len(des))
+	for i, d := range des {
+		cd := canonicalizeWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(&d, &initial[i], opts...)
+		if cd != nil {
+			items = append(items, *cd)
+		}
+	}
+	return items
+
+}
+
+func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(c *DclClient, des, nw *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+
+	if des == nil {
+		return nw
+	}
+
+	if nw == nil {
+		if dcl.IsEmptyValueIndirect(des) {
+			c.Config.Logger.Info("Found explicitly empty value for WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics while comparing non-nil desired to nil actual.  Returning desired object.")
+			return des
+		}
+		return nil
+	}
+
+	if dcl.StringCanonicalize(des.MetricSource, nw.MetricSource) {
+		nw.MetricSource = des.MetricSource
+	}
+	if dcl.StringArrayCanonicalize(des.MetricOverrides, nw.MetricOverrides) {
+		nw.MetricOverrides = des.MetricOverrides
+	}
+
+	return nw
+}
+
+func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSet(c *DclClient, des, nw []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+	if des == nil {
+		return nw
+	}
+
+	// Find the elements in des that are also in nw and canonicalize them. Remove matched elements from nw.
+	var items []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics
+	for _, d := range des {
+		matchedIndex := -1
+		for i, n := range nw {
+			if diffs, _ := compareWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsNewStyle(&d, &n, dcl.FieldName{}); len(diffs) == 0 {
+				matchedIndex = i
+				break
+			}
+		}
+		if matchedIndex != -1 {
+			items = append(items, *canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(c, &d, &nw[matchedIndex]))
+			nw = append(nw[:matchedIndex], nw[matchedIndex+1:]...)
+		}
+	}
+	// Also include elements in nw that are not matched in des.
+	items = append(items, nw...)
+
+	return items
+}
+
+func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice(c *DclClient, des, nw []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+	if des == nil {
+		return nw
+	}
+
+	// Lengths are unequal. A diff will occur later, so we shouldn't canonicalize.
+	// Return the original array.
+	if len(des) != len(nw) {
+		return nw
+	}
+
+	var items []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics
+	for i, d := range des {
+		n := nw[i]
+		items = append(items, *canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(c, &d, &n))
 	}
 
 	return items
@@ -8728,6 +8982,13 @@ func compareWorkflowTemplatePlacementManagedClusterConfigNewStyle(d, a interface
 		}
 		diffs = append(diffs, ds...)
 	}
+
+	if ds, err := dcl.Diff(desired.DataprocMetricConfig, actual.DataprocMetricConfig, dcl.DiffInfo{ObjectFunction: compareWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigNewStyle, EmptyObject: EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("DataprocMetricConfig")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
 	return diffs, nil
 }
 
@@ -10038,6 +10299,71 @@ func compareWorkflowTemplatePlacementManagedClusterConfigMetastoreConfigNewStyle
 	}
 
 	if ds, err := dcl.Diff(desired.DataprocMetastoreService, actual.DataprocMetastoreService, dcl.DiffInfo{Type: "ReferenceType", OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("DataprocMetastoreService")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+	return diffs, nil
+}
+
+func compareWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.FieldDiff, error) {
+	var diffs []*dcl.FieldDiff
+
+	desired, ok := d.(*WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig)
+	if !ok {
+		desiredNotPointer, ok := d.(WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig or *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig", d)
+		}
+		desired = &desiredNotPointer
+	}
+	actual, ok := a.(*WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig)
+	if !ok {
+		actualNotPointer, ok := a.(WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig", a)
+		}
+		actual = &actualNotPointer
+	}
+
+	if ds, err := dcl.Diff(desired.Metrics, actual.Metrics, dcl.DiffInfo{ObjectFunction: compareWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsNewStyle, EmptyObject: EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("Metrics")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+	return diffs, nil
+}
+
+func compareWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsNewStyle(d, a interface{}, fn dcl.FieldName) ([]*dcl.FieldDiff, error) {
+	var diffs []*dcl.FieldDiff
+
+	desired, ok := d.(*WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics)
+	if !ok {
+		desiredNotPointer, ok := d.(WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics or *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics", d)
+		}
+		desired = &desiredNotPointer
+	}
+	actual, ok := a.(*WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics)
+	if !ok {
+		actualNotPointer, ok := a.(WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics)
+		if !ok {
+			return nil, fmt.Errorf("obj %v is not a WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics", a)
+		}
+		actual = &actualNotPointer
+	}
+
+	if ds, err := dcl.Diff(desired.MetricSource, actual.MetricSource, dcl.DiffInfo{OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("MetricSource")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.MetricOverrides, actual.MetricOverrides, dcl.DiffInfo{OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("MetricOverrides")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
@@ -11899,6 +12225,11 @@ func expandWorkflowTemplatePlacementManagedClusterConfig(c *DclClient, f *Workfl
 	} else if !dcl.IsEmptyValueIndirect(v) {
 		m["metastoreConfig"] = v
 	}
+	if v, err := expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c, f.DataprocMetricConfig, res); err != nil {
+		return nil, fmt.Errorf("error expanding DataprocMetricConfig into dataprocMetricConfig: %w", err)
+	} else if !dcl.IsEmptyValueIndirect(v) {
+		m["dataprocMetricConfig"] = v
+	}
 
 	return m, nil
 }
@@ -11931,6 +12262,7 @@ func flattenWorkflowTemplatePlacementManagedClusterConfig(c *DclClient, i interf
 	r.EndpointConfig = flattenWorkflowTemplatePlacementManagedClusterConfigEndpointConfig(c, m["endpointConfig"], res)
 	r.GkeClusterConfig = flattenWorkflowTemplatePlacementManagedClusterConfigGkeClusterConfig(c, m["gkeClusterConfig"], res)
 	r.MetastoreConfig = flattenWorkflowTemplatePlacementManagedClusterConfigMetastoreConfig(c, m["metastoreConfig"], res)
+	r.DataprocMetricConfig = flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c, m["dataprocMetricConfig"], res)
 
 	return r
 }
@@ -15284,6 +15616,240 @@ func flattenWorkflowTemplatePlacementManagedClusterConfigMetastoreConfig(c *DclC
 		return EmptyWorkflowTemplatePlacementManagedClusterConfigMetastoreConfig
 	}
 	r.DataprocMetastoreService = dcl.FlattenString(m["dataprocMetastoreService"])
+
+	return r
+}
+
+// expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMap expands the contents of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig into a JSON
+// request object.
+func expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMap(c *DclClient, f map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig, res *WorkflowTemplate) (map[string]interface{}, error) {
+	if f == nil {
+		return nil, nil
+	}
+
+	items := make(map[string]interface{})
+	for k, item := range f {
+		i, err := expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c, &item, res)
+		if err != nil {
+			return nil, err
+		}
+		if i != nil {
+			items[k] = i
+		}
+	}
+
+	return items, nil
+}
+
+// expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigSlice expands the contents of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig into a JSON
+// request object.
+func expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigSlice(c *DclClient, f []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig, res *WorkflowTemplate) ([]map[string]interface{}, error) {
+	if f == nil {
+		return nil, nil
+	}
+
+	items := []map[string]interface{}{}
+	for _, item := range f {
+		i, err := expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c, &item, res)
+		if err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	return items, nil
+}
+
+// flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMap flattens the contents of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig from a JSON
+// response object.
+func flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMap(c *DclClient, i interface{}, res *WorkflowTemplate) map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig {
+	a, ok := i.(map[string]interface{})
+	if !ok {
+		return map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig{}
+	}
+
+	if len(a) == 0 {
+		return map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig{}
+	}
+
+	items := make(map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig)
+	for k, item := range a {
+		items[k] = *flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c, item.(map[string]interface{}), res)
+	}
+
+	return items
+}
+
+// flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigSlice flattens the contents of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig from a JSON
+// response object.
+func flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigSlice(c *DclClient, i interface{}, res *WorkflowTemplate) []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig {
+	a, ok := i.([]interface{})
+	if !ok {
+		return []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig{}
+	}
+
+	if len(a) == 0 {
+		return []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig{}
+	}
+
+	items := make([]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig, 0, len(a))
+	for _, item := range a {
+		items = append(items, *flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c, item.(map[string]interface{}), res))
+	}
+
+	return items
+}
+
+// expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig expands an instance of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig into a JSON
+// request object.
+func expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c *DclClient, f *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig, res *WorkflowTemplate) (map[string]interface{}, error) {
+	if dcl.IsEmptyValueIndirect(f) {
+		return nil, nil
+	}
+
+	m := make(map[string]interface{})
+	if v, err := expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice(c, f.Metrics, res); err != nil {
+		return nil, fmt.Errorf("error expanding Metrics into metrics: %w", err)
+	} else if v != nil {
+		m["metrics"] = v
+	}
+
+	return m, nil
+}
+
+// flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig flattens an instance of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig from a JSON
+// response object.
+func flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(c *DclClient, i interface{}, res *WorkflowTemplate) *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig {
+	m, ok := i.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	r := &WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig{}
+
+	if dcl.IsEmptyValueIndirect(i) {
+		return EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig
+	}
+	r.Metrics = flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice(c, m["metrics"], res)
+
+	return r
+}
+
+// expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsMap expands the contents of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics into a JSON
+// request object.
+func expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsMap(c *DclClient, f map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, res *WorkflowTemplate) (map[string]interface{}, error) {
+	if f == nil {
+		return nil, nil
+	}
+
+	items := make(map[string]interface{})
+	for k, item := range f {
+		i, err := expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(c, &item, res)
+		if err != nil {
+			return nil, err
+		}
+		if i != nil {
+			items[k] = i
+		}
+	}
+
+	return items, nil
+}
+
+// expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice expands the contents of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics into a JSON
+// request object.
+func expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice(c *DclClient, f []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, res *WorkflowTemplate) ([]map[string]interface{}, error) {
+	if f == nil {
+		return nil, nil
+	}
+
+	items := []map[string]interface{}{}
+	for _, item := range f {
+		i, err := expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(c, &item, res)
+		if err != nil {
+			return nil, err
+		}
+
+		items = append(items, i)
+	}
+
+	return items, nil
+}
+
+// flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsMap flattens the contents of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics from a JSON
+// response object.
+func flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsMap(c *DclClient, i interface{}, res *WorkflowTemplate) map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+	a, ok := i.(map[string]interface{})
+	if !ok {
+		return map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics{}
+	}
+
+	if len(a) == 0 {
+		return map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics{}
+	}
+
+	items := make(map[string]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics)
+	for k, item := range a {
+		items[k] = *flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(c, item.(map[string]interface{}), res)
+	}
+
+	return items
+}
+
+// flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice flattens the contents of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics from a JSON
+// response object.
+func flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSlice(c *DclClient, i interface{}, res *WorkflowTemplate) []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+	a, ok := i.([]interface{})
+	if !ok {
+		return []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics{}
+	}
+
+	if len(a) == 0 {
+		return []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics{}
+	}
+
+	items := make([]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, 0, len(a))
+	for _, item := range a {
+		items = append(items, *flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(c, item.(map[string]interface{}), res))
+	}
+
+	return items
+}
+
+// expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics expands an instance of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics into a JSON
+// request object.
+func expandWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(c *DclClient, f *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, res *WorkflowTemplate) (map[string]interface{}, error) {
+	if f == nil {
+		return nil, nil
+	}
+
+	m := make(map[string]interface{})
+	if v := f.MetricSource; !dcl.IsEmptyValueIndirect(v) {
+		m["metricSource"] = v
+	}
+	if v := f.MetricOverrides; v != nil {
+		m["metricOverrides"] = v
+	}
+
+	return m, nil
+}
+
+// flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics flattens an instance of WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics from a JSON
+// response object.
+func flattenWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(c *DclClient, i interface{}, res *WorkflowTemplate) *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+	m, ok := i.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+
+	r := &WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics{}
+
+	if dcl.IsEmptyValueIndirect(i) {
+		return EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics
+	}
+	r.MetricSource = dcl.FlattenString(m["metricSource"])
+	r.MetricOverrides = dcl.FlattenStringSlice(m["metricOverrides"])
 
 	return r
 }

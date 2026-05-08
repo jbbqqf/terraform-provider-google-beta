@@ -87,6 +87,8 @@ fields:
   - api_field: 'placement.clusterSelector.zone'
   - api_field: 'placement.managedCluster.clusterName'
   - field: 'placement.managed_cluster.config.autoscaling_config.policy'
+  - api_field: 'placement.managedCluster.config.dataprocMetricConfig.metrics.metricSource'
+  - api_field: 'placement.managedCluster.config.dataprocMetricConfig.metrics.metricOverrides'
   - api_field: 'placement.managedCluster.config.encryptionConfig.gcePdKmsKeyName'
   - api_field: 'placement.managedCluster.config.endpointConfig.enableHttpPortAccess'
   - api_field: 'placement.managedCluster.config.endpointConfig.httpPorts'

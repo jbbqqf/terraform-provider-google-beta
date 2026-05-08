@@ -261,6 +261,10 @@ The `config` block supports:
   (Optional)
   Port/endpoint configuration for this cluster
 
+* `dataproc_metric_config` -
+  (Optional)
+  The config for Dataproc metrics.
+
 * `gce_cluster_config` -
   (Optional)
   The shared Compute Engine config settings for all instances in a cluster.
@@ -796,6 +800,22 @@ The `endpoint_config` block supports:
 
 * `http_ports` -
   Output only. The map of port descriptions to URLs. Will only be populated if enable_http_port_access is true.
+
+The `dataproc_metric_config` block supports:
+
+* `metrics` -
+  (Required)
+  Metrics sources to enable.
+
+The `metrics` block supports:
+
+* `metric_source` -
+  (Required)
+  A source for the collection of Dataproc OSS metrics (see [available OSS metrics](https://cloud.google.com/dataproc/docs/guides/monitoring#available_oss_metrics)). Possible values: `METRIC_SOURCE_UNSPECIFIED`, `MONITORING_AGENT_DEFAULTS`, `HDFS`, `SPARK`, `YARN`, `SPARK_HISTORY_SERVER`, `HIVESERVER2`, `HIVEMETASTORE`, `FLINK`.
+
+* `metric_overrides` -
+  (Optional)
+  Specify one or more [available OSS metrics](https://cloud.google.com/dataproc/docs/guides/monitoring#available_oss_metrics) to collect for the metric source (for the `SPARK` metric source, any Spark metric can be specified).
 
 The `gce_cluster_config` block supports:
 

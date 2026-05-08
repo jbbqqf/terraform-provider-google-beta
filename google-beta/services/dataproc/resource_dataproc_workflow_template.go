@@ -24,6 +24,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/customdiff"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	dcl "github.com/hashicorp/terraform-provider-google-beta/google-beta/tpgdclresource"
 	"github.com/hashicorp/terraform-provider-google-beta/google-beta/tpgresource"
 	transport_tpg "github.com/hashicorp/terraform-provider-google-beta/google-beta/transport"
@@ -1050,6 +1051,15 @@ func DataprocWorkflowTemplatePlacementManagedClusterConfigSchema() *schema.Resou
 				Elem:        DataprocWorkflowTemplatePlacementManagedClusterConfigEndpointConfigSchema(),
 			},
 
+			"dataproc_metric_config": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				ForceNew:    true,
+				Description: "Optional. The config for Dataproc metrics.",
+				MaxItems:    1,
+				Elem:        DataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigSchema(),
+			},
+
 			"gce_cluster_config": {
 				Type:        schema.TypeList,
 				Optional:    true,
@@ -1201,6 +1211,43 @@ func DataprocWorkflowTemplatePlacementManagedClusterConfigEndpointConfigSchema()
 				Type:        schema.TypeMap,
 				Computed:    true,
 				Description: "Output only. The map of port descriptions to URLs. Will only be populated if enable_http_port_access is true.",
+				Elem:        &schema.Schema{Type: schema.TypeString},
+			},
+		},
+	}
+}
+
+func DataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"metrics": {
+				Type:        schema.TypeList,
+				Required:    true,
+				ForceNew:    true,
+				MinItems:    1,
+				Description: "Required. Metrics sources to enable.",
+				Elem:        DataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSchema(),
+			},
+		},
+	}
+}
+
+func DataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsSchema() *schema.Resource {
+	return &schema.Resource{
+		Schema: map[string]*schema.Schema{
+			"metric_source": {
+				Type:         schema.TypeString,
+				Required:     true,
+				ForceNew:     true,
+				ValidateFunc: validation.StringInSlice([]string{"METRIC_SOURCE_UNSPECIFIED", "MONITORING_AGENT_DEFAULTS", "HDFS", "SPARK", "YARN", "SPARK_HISTORY_SERVER", "HIVESERVER2", "HIVEMETASTORE", "FLINK"}, false),
+				Description:  `Required. A source for the collection of Dataproc OSS metrics (see [available OSS metrics](https://cloud.google.com/dataproc/docs/guides/monitoring#available_oss_metrics)). Possible values: METRIC_SOURCE_UNSPECIFIED, MONITORING_AGENT_DEFAULTS, HDFS, SPARK, YARN, SPARK_HISTORY_SERVER, HIVESERVER2, HIVEMETASTORE, FLINK`,
+			},
+
+			"metric_overrides": {
+				Type:        schema.TypeList,
+				Optional:    true,
+				ForceNew:    true,
+				Description: "Optional. Specify one or more [available OSS metrics](https://cloud.google.com/dataproc/docs/guides/monitoring#available_oss_metrics) to collect for the metric course (for the SPARK metric source any Spark metric can be specified).",
 				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
 		},
@@ -3194,6 +3241,7 @@ func expandDataprocWorkflowTemplatePlacementManagedClusterConfig(o interface{}) 
 	obj := objArr[0].(map[string]interface{})
 	return &WorkflowTemplatePlacementManagedClusterConfig{
 		AutoscalingConfig:     expandDataprocWorkflowTemplatePlacementManagedClusterConfigAutoscalingConfig(obj["autoscaling_config"]),
+		DataprocMetricConfig:  expandDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(obj["dataproc_metric_config"]),
 		EncryptionConfig:      expandDataprocWorkflowTemplatePlacementManagedClusterConfigEncryptionConfig(obj["encryption_config"]),
 		EndpointConfig:        expandDataprocWorkflowTemplatePlacementManagedClusterConfigEndpointConfig(obj["endpoint_config"]),
 		GceClusterConfig:      expandDataprocWorkflowTemplatePlacementManagedClusterConfigGceClusterConfig(obj["gce_cluster_config"]),
@@ -3217,6 +3265,7 @@ func flattenDataprocWorkflowTemplatePlacementManagedClusterConfig(obj *WorkflowT
 	}
 	transformed := map[string]interface{}{
 		"autoscaling_config":      flattenDataprocWorkflowTemplatePlacementManagedClusterConfigAutoscalingConfig(obj.AutoscalingConfig),
+		"dataproc_metric_config":  flattenDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(obj.DataprocMetricConfig),
 		"encryption_config":       flattenDataprocWorkflowTemplatePlacementManagedClusterConfigEncryptionConfig(obj.EncryptionConfig),
 		"endpoint_config":         flattenDataprocWorkflowTemplatePlacementManagedClusterConfigEndpointConfig(obj.EndpointConfig),
 		"gce_cluster_config":      flattenDataprocWorkflowTemplatePlacementManagedClusterConfigGceClusterConfig(obj.GceClusterConfig),
@@ -3313,6 +3362,90 @@ func flattenDataprocWorkflowTemplatePlacementManagedClusterConfigEndpointConfig(
 	}
 
 	return []interface{}{transformed}
+
+}
+
+func expandDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(o interface{}) *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig {
+	if o == nil {
+		return EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig
+	}
+	objArr := o.([]interface{})
+	if len(objArr) == 0 || objArr[0] == nil {
+		return EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig
+	}
+	obj := objArr[0].(map[string]interface{})
+	return &WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig{
+		Metrics: expandDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsArray(obj["metrics"]),
+	}
+}
+
+func flattenDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig(obj *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfig) interface{} {
+	if obj == nil || obj.Empty() {
+		return nil
+	}
+	transformed := map[string]interface{}{
+		"metrics": flattenDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsArray(obj.Metrics),
+	}
+
+	return []interface{}{transformed}
+
+}
+
+func expandDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsArray(o interface{}) []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+	if o == nil {
+		return make([]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, 0)
+	}
+
+	objs := o.([]interface{})
+	if len(objs) == 0 || objs[0] == nil {
+		return make([]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, 0)
+	}
+
+	items := make([]WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics, 0, len(objs))
+	for _, item := range objs {
+		i := expandDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(item)
+		items = append(items, *i)
+	}
+
+	return items
+}
+
+func expandDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(o interface{}) *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics {
+	if o == nil {
+		return EmptyWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics
+	}
+
+	obj := o.(map[string]interface{})
+	return &WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics{
+		MetricSource:    dcl.String(obj["metric_source"].(string)),
+		MetricOverrides: dcl.ExpandStringArray(obj["metric_overrides"]),
+	}
+}
+
+func flattenDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetricsArray(objs []WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) []interface{} {
+	if objs == nil {
+		return nil
+	}
+
+	items := []interface{}{}
+	for _, item := range objs {
+		i := flattenDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(&item)
+		items = append(items, i)
+	}
+
+	return items
+}
+
+func flattenDataprocWorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics(obj *WorkflowTemplatePlacementManagedClusterConfigDataprocMetricConfigMetrics) interface{} {
+	if obj == nil || obj.Empty() {
+		return nil
+	}
+	transformed := map[string]interface{}{
+		"metric_source":    obj.MetricSource,
+		"metric_overrides": obj.MetricOverrides,
+	}
+
+	return transformed
 
 }
 
