@@ -109,6 +109,38 @@ resource "google_container_cluster" "primary" {
 }
 ```
 
+## Example Usage - with a DNS-based control plane endpoint
+
+This example provisions a cluster reachable through its [DNS-based control plane
+endpoint](https://cloud.google.com/kubernetes-engine/docs/concepts/network-isolation#dns-based_endpoint)
+and disables the IP-based endpoint. The DNS endpoint URL itself is not set by
+the user — it is computed by GKE and exposed as
+`control_plane_endpoints_config.0.dns_endpoint_config.0.endpoint` after the
+cluster is created.
+
+```hcl
+resource "google_container_cluster" "primary" {
+  name               = "dns-endpoint-cluster"
+  location           = "us-central1"
+  initial_node_count = 1
+
+  deletion_protection = false
+
+  control_plane_endpoints_config {
+    dns_endpoint_config {
+      allow_external_traffic = true
+    }
+    ip_endpoints_config {
+      enabled = false
+    }
+  }
+}
+
+output "dns_endpoint" {
+  value = google_container_cluster.primary.control_plane_endpoints_config[0].dns_endpoint_config[0].endpoint
+}
+```
+
 ## Argument Reference
 
 * `name` - (Required) The name of the cluster, unique within the project and
@@ -336,7 +368,7 @@ region are guaranteed to support the same version.
     [Google Groups for GKE](https://cloud.google.com/kubernetes-engine/docs/how-to/role-based-access-control#groups-setup-gsuite) feature.
     Structure is [documented below](#nested_authenticator_groups_config).
 
-* `user_managed_keys_config` - (Optional) The custom keys configuration of the cluster Structure is [documented below](#nested_control_plane_endpoints_config).
+* `user_managed_keys_config` - (Optional) The custom keys configuration of the cluster. Structure is [documented below](#nested_user_managed_keys_config).
 
 * `control_plane_endpoints_config` - (Optional) Configuration for all of the cluster's control plane endpoints.
     Structure is [documented below](#nested_control_plane_endpoints_config).
@@ -1403,12 +1435,10 @@ notification_config {
 
 <a name="nested_control_plane_endpoints_config"></a>The `control_plane_endpoints_config` block supports:
 
-* `dns_endpoint_config` - (Optional) DNS endpoint configuration.
-* `ip_endpoints_config` - (Optional) IP endpoint configuration.
+* `dns_endpoint_config` - (Optional) DNS endpoint configuration. Structure is [documented below](#nested_dns_endpoint_config).
+* `ip_endpoints_config` - (Optional) IP endpoint configuration. Structure is [documented below](#nested_ip_endpoints_config).
 
-The `control_plane_endpoints_config.dns_endpoint_config` block supports:
-
-* `endpoint` - (Output) The cluster's DNS endpoint.
+<a name="nested_dns_endpoint_config"></a>The `control_plane_endpoints_config.dns_endpoint_config` block supports the following input arguments:
 
 * `allow_external_traffic` - (Optional) Controls whether user traffic is allowed over this endpoint. Note that GCP-managed services may still use the endpoint even if this is false.
 
@@ -1416,7 +1446,11 @@ The `control_plane_endpoints_config.dns_endpoint_config` block supports:
 
 * `enable_k8s_certs_via_dns` - (Optional) Controls whether the k8s certs auth is allowed via Dns.
 
-The `control_plane_endpoints_config.ip_endpoints_config` block supports:
+In addition, the following attribute is exported (read-only):
+
+* `endpoint` - The cluster's DNS endpoint URL, assigned by GKE after the cluster is created. This field is computed and cannot be set by the user.
+
+<a name="nested_ip_endpoints_config"></a>The `control_plane_endpoints_config.ip_endpoints_config` block supports:
 
 * `enabled` - (Optional) Controls whether to allow direct IP access. Defaults to `true`.
 
