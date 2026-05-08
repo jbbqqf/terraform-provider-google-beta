@@ -1430,6 +1430,20 @@ func ResourceDataprocCluster() *schema.Resource {
 										},
 									},
 
+									"accelerators": {
+										Type:     schema.TypeSet,
+										Optional: true,
+										AtLeastOneOf: []string{
+											"cluster_config.0.preemptible_worker_config.0.num_instances",
+											"cluster_config.0.preemptible_worker_config.0.preemptibility",
+											"cluster_config.0.preemptible_worker_config.0.disk_config",
+											"cluster_config.0.preemptible_worker_config.0.accelerators",
+										},
+										ForceNew:    true,
+										Elem:        acceleratorsSchema(),
+										Description: `The Compute Engine accelerator (GPU) configuration for these instances. Can be specified multiple times.`,
+									},
+
 									"instance_names": {
 										Type:        schema.TypeList,
 										Computed:    true,
@@ -2814,6 +2828,9 @@ func expandPreemptibleInstanceGroupConfig(cfg map[string]interface{}) *dataproc.
 	if v, ok := cfg["num_instances"]; ok {
 		icg.NumInstances = int64(v.(int))
 	}
+	if v, ok := cfg["accelerators"]; ok {
+		icg.Accelerators = expandAccelerators(v.(*schema.Set).List())
+	}
 	if dc, ok := cfg["disk_config"]; ok {
 		d := dc.([]interface{})
 		if len(d) > 0 {
@@ -3710,6 +3727,7 @@ func flattenPreemptibleInstanceGroupConfig(d *schema.ResourceData, icg *dataproc
 		data["num_instances"] = icg.NumInstances
 		data["instance_names"] = icg.InstanceNames
 		data["preemptibility"] = icg.Preemptibility
+		data["accelerators"] = flattenAccelerators(icg.Accelerators)
 		if icg.DiskConfig != nil {
 			disk["boot_disk_size_gb"] = icg.DiskConfig.BootDiskSizeGb
 			disk["num_local_ssds"] = icg.DiskConfig.NumLocalSsds
