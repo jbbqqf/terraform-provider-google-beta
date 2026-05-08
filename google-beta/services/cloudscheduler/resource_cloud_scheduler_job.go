@@ -415,6 +415,7 @@ The service account must be within the same project as the job.`,
 									},
 									"audience": {
 										Type:     schema.TypeString,
+										Computed: true,
 										Optional: true,
 										Description: `Audience to be used when generating OIDC token. If not specified,
 the URI specified in target will be used.`,
