@@ -1614,10 +1614,16 @@ func flattenAlloydbInstanceNetworkConfigAuthorizedExternalNetworksCidrRange(v in
 }
 
 func flattenAlloydbInstanceNetworkConfigEnablePublicIp(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil || tpgresource.IsEmptyValue(reflect.ValueOf(v)) {
+		return false
+	}
 	return v
 }
 
 func flattenAlloydbInstanceNetworkConfigEnableOutboundPublicIp(v interface{}, d *schema.ResourceData, config *transport_tpg.Config) interface{} {
+	if v == nil || tpgresource.IsEmptyValue(reflect.ValueOf(v)) {
+		return false
+	}
 	return v
 }
 
