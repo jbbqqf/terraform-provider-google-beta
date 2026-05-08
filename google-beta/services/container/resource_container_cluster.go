@@ -1471,9 +1471,20 @@ func ResourceContainerCluster() *schema.Resource {
 										Description: `Whether or not the advanced datapath metrics are enabled.`,
 									},
 									"enable_relay": {
-										Type:        schema.TypeBool,
-										Required:    true,
-										Description: `Whether or not Relay is enabled.`,
+										Type:          schema.TypeBool,
+										Optional:      true,
+										Computed:      true,
+										ConflictsWith: []string{"monitoring_config.0.advanced_datapath_observability_config.0.relay_mode"},
+										Deprecated:    "Use `relay_mode` instead. `enable_relay = true` corresponds to `relay_mode = \"INTERNAL_VPC_LB\"`, `enable_relay = false` corresponds to `relay_mode = \"DISABLED\"`.",
+										Description:   `Whether or not Relay is enabled.`,
+									},
+									"relay_mode": {
+										Type:          schema.TypeString,
+										Optional:      true,
+										Computed:      true,
+										ConflictsWith: []string{"monitoring_config.0.advanced_datapath_observability_config.0.enable_relay"},
+										ValidateFunc:  validation.StringInSlice([]string{"RELAY_MODE_UNSPECIFIED", "DISABLED", "INTERNAL_VPC_LB", "EXTERNAL_LB"}, false),
+										Description:   `Mode used to make Relay available.`,
 									},
 								},
 							},
@@ -7189,11 +7200,21 @@ func expandMonitoringConfig(configured interface{}) *container.MonitoringConfig 
 
 	if v, ok := config["advanced_datapath_observability_config"]; ok && len(v.([]interface{})) > 0 {
 		advanced_datapath_observability_config := v.([]interface{})[0].(map[string]interface{})
-		mc.AdvancedDatapathObservabilityConfig = &container.AdvancedDatapathObservabilityConfig{
-			EnableMetrics:   advanced_datapath_observability_config["enable_metrics"].(bool),
-			EnableRelay:     advanced_datapath_observability_config["enable_relay"].(bool),
-			ForceSendFields: []string{"EnableRelay"},
+		adoc := &container.AdvancedDatapathObservabilityConfig{
+			EnableMetrics: advanced_datapath_observability_config["enable_metrics"].(bool),
 		}
+		if relayMode, ok := advanced_datapath_observability_config["relay_mode"].(string); ok && relayMode != "" {
+			adoc.RelayMode = relayMode
+		} else if enableRelay, ok := advanced_datapath_observability_config["enable_relay"].(bool); ok {
+			// Map the deprecated bool to the canonical RelayMode enum.
+			// true -> INTERNAL_VPC_LB (the documented v6 migration target), false -> DISABLED.
+			if enableRelay {
+				adoc.RelayMode = "INTERNAL_VPC_LB"
+			} else {
+				adoc.RelayMode = "DISABLED"
+			}
+		}
+		mc.AdvancedDatapathObservabilityConfig = adoc
 	}
 
 	return mc
@@ -8398,10 +8419,13 @@ func flattenAdvancedDatapathObservabilityConfig(c *container.AdvancedDatapathObs
 		return nil
 	}
 
+	// Surface both fields so configs using the deprecated `enable_relay` continue
+	// to read a stable value: any non-DISABLED relay mode is reported as enabled.
 	return []map[string]interface{}{
 		{
 			"enable_metrics": c.EnableMetrics,
-			"enable_relay":   c.EnableRelay,
+			"enable_relay":   c.RelayMode != "" && c.RelayMode != "DISABLED",
+			"relay_mode":     c.RelayMode,
 		},
 	}
 }
