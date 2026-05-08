@@ -2180,6 +2180,11 @@ func canonicalizeWorkflowTemplatePlacementManagedClusterConfigMasterConfigDiskCo
 	} else {
 		cDes.NumLocalSsds = des.NumLocalSsds
 	}
+	if dcl.StringCanonicalize(des.LocalSsdInterface, initial.LocalSsdInterface) || dcl.IsZeroValue(des.LocalSsdInterface) {
+		cDes.LocalSsdInterface = initial.LocalSsdInterface
+	} else {
+		cDes.LocalSsdInterface = des.LocalSsdInterface
+	}
 
 	return cDes
 }
@@ -2228,6 +2233,9 @@ func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigMasterConfigDis
 
 	if dcl.StringCanonicalize(des.BootDiskType, nw.BootDiskType) {
 		nw.BootDiskType = des.BootDiskType
+	}
+	if dcl.StringCanonicalize(des.LocalSsdInterface, nw.LocalSsdInterface) {
+		nw.LocalSsdInterface = des.LocalSsdInterface
 	}
 
 	return nw
@@ -2704,6 +2712,11 @@ func canonicalizeWorkflowTemplatePlacementManagedClusterConfigWorkerConfigDiskCo
 	} else {
 		cDes.NumLocalSsds = des.NumLocalSsds
 	}
+	if dcl.StringCanonicalize(des.LocalSsdInterface, initial.LocalSsdInterface) || dcl.IsZeroValue(des.LocalSsdInterface) {
+		cDes.LocalSsdInterface = initial.LocalSsdInterface
+	} else {
+		cDes.LocalSsdInterface = des.LocalSsdInterface
+	}
 
 	return cDes
 }
@@ -2752,6 +2765,9 @@ func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigWorkerConfigDis
 
 	if dcl.StringCanonicalize(des.BootDiskType, nw.BootDiskType) {
 		nw.BootDiskType = des.BootDiskType
+	}
+	if dcl.StringCanonicalize(des.LocalSsdInterface, nw.LocalSsdInterface) {
+		nw.LocalSsdInterface = des.LocalSsdInterface
 	}
 
 	return nw
@@ -3228,6 +3244,11 @@ func canonicalizeWorkflowTemplatePlacementManagedClusterConfigSecondaryWorkerCon
 	} else {
 		cDes.NumLocalSsds = des.NumLocalSsds
 	}
+	if dcl.StringCanonicalize(des.LocalSsdInterface, initial.LocalSsdInterface) || dcl.IsZeroValue(des.LocalSsdInterface) {
+		cDes.LocalSsdInterface = initial.LocalSsdInterface
+	} else {
+		cDes.LocalSsdInterface = des.LocalSsdInterface
+	}
 
 	return cDes
 }
@@ -3276,6 +3297,9 @@ func canonicalizeNewWorkflowTemplatePlacementManagedClusterConfigSecondaryWorker
 
 	if dcl.StringCanonicalize(des.BootDiskType, nw.BootDiskType) {
 		nw.BootDiskType = des.BootDiskType
+	}
+	if dcl.StringCanonicalize(des.LocalSsdInterface, nw.LocalSsdInterface) {
+		nw.LocalSsdInterface = des.LocalSsdInterface
 	}
 
 	return nw
@@ -9084,6 +9108,13 @@ func compareWorkflowTemplatePlacementManagedClusterConfigMasterConfigDiskConfigN
 		}
 		diffs = append(diffs, ds...)
 	}
+
+	if ds, err := dcl.Diff(desired.LocalSsdInterface, actual.LocalSsdInterface, dcl.DiffInfo{OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("LocalSsdInterface")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
 	return diffs, nil
 }
 
@@ -9291,6 +9322,13 @@ func compareWorkflowTemplatePlacementManagedClusterConfigWorkerConfigDiskConfigN
 		}
 		diffs = append(diffs, ds...)
 	}
+
+	if ds, err := dcl.Diff(desired.LocalSsdInterface, actual.LocalSsdInterface, dcl.DiffInfo{OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("LocalSsdInterface")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
 	return diffs, nil
 }
 
@@ -9493,6 +9531,13 @@ func compareWorkflowTemplatePlacementManagedClusterConfigSecondaryWorkerConfigDi
 	}
 
 	if ds, err := dcl.Diff(desired.NumLocalSsds, actual.NumLocalSsds, dcl.DiffInfo{ServerDefault: true, OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("NumLocalSsds")); len(ds) != 0 || err != nil {
+		if err != nil {
+			return nil, err
+		}
+		diffs = append(diffs, ds...)
+	}
+
+	if ds, err := dcl.Diff(desired.LocalSsdInterface, actual.LocalSsdInterface, dcl.DiffInfo{OperationSelector: dcl.RequiresRecreate()}, fn.AddNest("LocalSsdInterface")); len(ds) != 0 || err != nil {
 		if err != nil {
 			return nil, err
 		}
@@ -12700,6 +12745,9 @@ func expandWorkflowTemplatePlacementManagedClusterConfigMasterConfigDiskConfig(c
 	if v := f.NumLocalSsds; !dcl.IsEmptyValueIndirect(v) {
 		m["numLocalSsds"] = v
 	}
+	if v := f.LocalSsdInterface; !dcl.IsEmptyValueIndirect(v) {
+		m["localSsdInterface"] = v
+	}
 
 	return m, nil
 }
@@ -12720,6 +12768,7 @@ func flattenWorkflowTemplatePlacementManagedClusterConfigMasterConfigDiskConfig(
 	r.BootDiskType = dcl.FlattenString(m["bootDiskType"])
 	r.BootDiskSizeGb = dcl.FlattenInteger(m["bootDiskSizeGb"])
 	r.NumLocalSsds = dcl.FlattenInteger(m["numLocalSsds"])
+	r.LocalSsdInterface = dcl.FlattenString(m["localSsdInterface"])
 
 	return r
 }
@@ -13197,6 +13246,9 @@ func expandWorkflowTemplatePlacementManagedClusterConfigWorkerConfigDiskConfig(c
 	if v := f.NumLocalSsds; !dcl.IsEmptyValueIndirect(v) {
 		m["numLocalSsds"] = v
 	}
+	if v := f.LocalSsdInterface; !dcl.IsEmptyValueIndirect(v) {
+		m["localSsdInterface"] = v
+	}
 
 	return m, nil
 }
@@ -13217,6 +13269,7 @@ func flattenWorkflowTemplatePlacementManagedClusterConfigWorkerConfigDiskConfig(
 	r.BootDiskType = dcl.FlattenString(m["bootDiskType"])
 	r.BootDiskSizeGb = dcl.FlattenInteger(m["bootDiskSizeGb"])
 	r.NumLocalSsds = dcl.FlattenInteger(m["numLocalSsds"])
+	r.LocalSsdInterface = dcl.FlattenString(m["localSsdInterface"])
 
 	return r
 }
@@ -13694,6 +13747,9 @@ func expandWorkflowTemplatePlacementManagedClusterConfigSecondaryWorkerConfigDis
 	if v := f.NumLocalSsds; !dcl.IsEmptyValueIndirect(v) {
 		m["numLocalSsds"] = v
 	}
+	if v := f.LocalSsdInterface; !dcl.IsEmptyValueIndirect(v) {
+		m["localSsdInterface"] = v
+	}
 
 	return m, nil
 }
@@ -13714,6 +13770,7 @@ func flattenWorkflowTemplatePlacementManagedClusterConfigSecondaryWorkerConfigDi
 	r.BootDiskType = dcl.FlattenString(m["bootDiskType"])
 	r.BootDiskSizeGb = dcl.FlattenInteger(m["bootDiskSizeGb"])
 	r.NumLocalSsds = dcl.FlattenInteger(m["numLocalSsds"])
+	r.LocalSsdInterface = dcl.FlattenString(m["localSsdInterface"])
 
 	return r
 }
