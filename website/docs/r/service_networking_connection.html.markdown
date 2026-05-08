@@ -77,6 +77,14 @@ The following arguments are supported:
 
 * `update_on_creation_fail` - (Optional) When set to true, enforce an update of the reserved peering ranges on the existing service networking connection in case of a new connection creation failure.
 
+* `import_custom_routes` - (Optional, Computed) Whether custom routes are imported from the producer network into the consumer network. Equivalent to `gcloud compute networks peerings update --import-custom-routes`. If unset, the value is whatever the consumer config currently has on the GCP side (typically `false` for newly created connections).
+
+* `export_custom_routes` - (Optional, Computed) Whether custom routes are exported from the consumer network to the producer network. Equivalent to `gcloud compute networks peerings update --export-custom-routes`.
+
+* `import_subnet_routes_with_public_ip` - (Optional, Computed) Whether subnet routes with public IP ranges are imported from the producer network into the consumer network.
+
+* `export_subnet_routes_with_public_ip` - (Optional, Computed) Whether subnet routes with public IP ranges are exported from the consumer network to the producer network.
+
 ## Attributes Reference
 
 In addition to the arguments listed above, the following computed attributes are exported:

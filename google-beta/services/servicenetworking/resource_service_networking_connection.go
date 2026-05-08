@@ -34,6 +34,8 @@ import (
 	"github.com/hashicorp/errwrap"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"google.golang.org/api/compute/v1"
+	"google.golang.org/api/option"
 	"google.golang.org/api/servicenetworking/v1"
 )
 
@@ -102,8 +104,145 @@ func ResourceServiceNetworkingConnection() *schema.Resource {
 				Optional:    true,
 				Description: `When set to true, enforce an update of the reserved peering ranges on the existing service networking connection in case of a new connection creation failure.`,
 			},
+			"import_custom_routes": {
+				Type:        schema.TypeBool,
+				Optional:    true,
+				Computed:    true,
+				Description: `Whether custom routes are imported from the producer network. Defaults to the value set on the consumer config server-side (typically false for new connections).`,
+			},
+			"export_custom_routes": {
+				Type:        schema.TypeBool,
+				Optional:    true,
+				Computed:    true,
+				Description: `Whether custom routes are exported to the producer network. Defaults to the value set on the consumer config server-side (typically false for new connections).`,
+			},
+			"import_subnet_routes_with_public_ip": {
+				Type:        schema.TypeBool,
+				Optional:    true,
+				Computed:    true,
+				Description: `Whether subnet routes with public IP are imported from the producer network. Defaults to the value set on the consumer config server-side.`,
+			},
+			"export_subnet_routes_with_public_ip": {
+				Type:        schema.TypeBool,
+				Optional:    true,
+				Computed:    true,
+				Description: `Whether subnet routes with public IP are exported to the producer network. Defaults to the value set on the consumer config server-side.`,
+			},
 		},
 		UseJSONNumber: true,
+	}
+}
+
+// consumerConfigCustomRouteFields lists the four schema fields whose values
+// flow through compute.networks.updatePeering on the consumer side. Despite
+// what the servicenetworking Discovery doc suggests, the
+// services.projects.global.networks:updateConsumerConfig endpoint is reserved
+// for service producers; consumers must update their side of the peering via
+// the compute API (which is what gcloud compute networks peerings update does).
+var consumerConfigCustomRouteFields = []string{
+	"import_custom_routes",
+	"export_custom_routes",
+	"import_subnet_routes_with_public_ip",
+	"export_subnet_routes_with_public_ip",
+}
+
+// updateConsumerPeeringFlags issues compute.networks.updatePeering on the
+// consumer's side of the peering created by the service-networking connection.
+// Only the fields in `changedFields` are sent; the others are filled in from
+// the current peering state (read via compute.Networks.Get) so we don't
+// clobber flags the user did not ask to manage.
+func updateConsumerPeeringFlags(d *schema.ResourceData, config *transport_tpg.Config, userAgent, project, network, peering string, changedFields map[string]bool, timeout time.Duration) error {
+	if len(changedFields) == 0 || peering == "" {
+		return nil
+	}
+
+	clientCompute, err := compute.NewService(config.Context, option.WithHTTPClient(config.Client))
+	if err != nil {
+		return err
+	}
+	clientCompute.UserAgent = userAgent
+
+	// Fetch current peering values so we don't drop flags we aren't changing.
+	current, err := readSingleConsumerPeering(clientCompute, project, network, peering)
+	if err != nil {
+		return errwrap.Wrapf("Failed to fetch current network peering for consumer-config update, err: {{err}}", err)
+	}
+	if current == nil {
+		return fmt.Errorf("could not find network peering %q on network %q in project %q", peering, network, project)
+	}
+
+	body := &compute.NetworkPeering{
+		Name:                           peering,
+		ImportCustomRoutes:             current.ImportCustomRoutes,
+		ExportCustomRoutes:             current.ExportCustomRoutes,
+		ImportSubnetRoutesWithPublicIp: current.ImportSubnetRoutesWithPublicIp,
+		ExportSubnetRoutesWithPublicIp: current.ExportSubnetRoutesWithPublicIp,
+	}
+	var forceSend []string
+	if changedFields["import_custom_routes"] {
+		body.ImportCustomRoutes = d.Get("import_custom_routes").(bool)
+		forceSend = append(forceSend, "ImportCustomRoutes")
+	}
+	if changedFields["export_custom_routes"] {
+		body.ExportCustomRoutes = d.Get("export_custom_routes").(bool)
+		forceSend = append(forceSend, "ExportCustomRoutes")
+	}
+	if changedFields["import_subnet_routes_with_public_ip"] {
+		body.ImportSubnetRoutesWithPublicIp = d.Get("import_subnet_routes_with_public_ip").(bool)
+		forceSend = append(forceSend, "ImportSubnetRoutesWithPublicIp")
+	}
+	if changedFields["export_subnet_routes_with_public_ip"] {
+		body.ExportSubnetRoutesWithPublicIp = d.Get("export_subnet_routes_with_public_ip").(bool)
+		forceSend = append(forceSend, "ExportSubnetRoutesWithPublicIp")
+	}
+	body.ForceSendFields = forceSend
+
+	req := &compute.NetworksUpdatePeeringRequest{NetworkPeering: body}
+	op, err := clientCompute.Networks.UpdatePeering(project, network, req).Do()
+	if err != nil {
+		return errwrap.Wrapf("Failed to update consumer-side network peering, err: {{err}}", err)
+	}
+
+	return waitForComputeGlobalOperation(clientCompute, project, op, timeout)
+}
+
+func readSingleConsumerPeering(clientCompute *compute.Service, project, network, peering string) (*compute.NetworkPeering, error) {
+	net, err := clientCompute.Networks.Get(project, network).Do()
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range net.Peerings {
+		if p.Name == peering {
+			return p, nil
+		}
+	}
+	return nil, nil
+}
+
+// waitForComputeGlobalOperation polls the compute global operation until DONE
+// or until timeout. It uses GlobalOperations.Wait, which blocks server-side
+// for up to ~2 minutes per call before returning.
+func waitForComputeGlobalOperation(clientCompute *compute.Service, project string, op *compute.Operation, timeout time.Duration) error {
+	if op == nil {
+		return nil
+	}
+	deadline := time.Now().Add(timeout)
+	for {
+		if op.Status == "DONE" {
+			if op.Error != nil && len(op.Error.Errors) > 0 {
+				e := op.Error.Errors[0]
+				return fmt.Errorf("compute operation failed: %s — %s", e.Code, e.Message)
+			}
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("timeout waiting for compute operation %q to finish", op.Name)
+		}
+		next, err := clientCompute.GlobalOperations.Wait(project, op.Name).Do()
+		if err != nil {
+			return err
+		}
+		op = next
 	}
 }
 
@@ -182,7 +321,51 @@ func resourceServiceNetworkingConnectionCreate(d *schema.ResourceData, meta inte
 	}
 
 	d.SetId(connectionId.Id())
+
+	// Apply consumer-side custom-route flags if any were set in config. These
+	// flags live on the network peering created by the service producer; the
+	// consumer manages them via compute.networks.updatePeering. They aren't
+	// part of the service-networking connection payload, so this is a
+	// follow-up call after the connection has been created.
+	changed := map[string]bool{}
+	for _, f := range consumerConfigCustomRouteFields {
+		if _, ok := d.GetOkExists(f); ok {
+			changed[f] = true
+		}
+	}
+	if len(changed) > 0 {
+		// Fetch the peering name (only known after create) by listing
+		// connections on this network.
+		peeringName, err := lookupConnectionPeering(config, userAgent, parentService, serviceNetworkingNetworkName, project)
+		if err != nil {
+			return errwrap.Wrapf("Failed to look up peering for consumer-config update, err: {{err}}", err)
+		}
+		if err := updateConsumerPeeringFlags(d, config, userAgent, networkFieldValue.Project, networkFieldValue.Name, peeringName, changed, d.Timeout(schema.TimeoutCreate)); err != nil {
+			return err
+		}
+	}
+
 	return resourceServiceNetworkingConnectionRead(d, meta)
+}
+
+// lookupConnectionPeering returns the peering name for the connection on
+// the given consumer network. It mirrors the read path in
+// resourceServiceNetworkingConnectionRead.
+func lookupConnectionPeering(config *transport_tpg.Config, userAgent, parentService, serviceNetworkingNetworkName, project string) (string, error) {
+	listCall := NewClient(config, userAgent).Services.Connections.List(parentService).Network(serviceNetworkingNetworkName)
+	if config.UserProjectOverride {
+		listCall.Header().Add("X-Goog-User-Project", project)
+	}
+	response, err := listCall.Do()
+	if err != nil {
+		return "", err
+	}
+	for _, c := range response.Connections {
+		if c.Network == serviceNetworkingNetworkName {
+			return c.Peering, nil
+		}
+	}
+	return "", fmt.Errorf("no service-networking connection found for network %q", serviceNetworkingNetworkName)
 }
 
 func resourceServiceNetworkingConnectionRead(d *schema.ResourceData, meta interface{}) error {
@@ -255,7 +438,57 @@ func resourceServiceNetworkingConnectionRead(d *schema.ResourceData, meta interf
 		return fmt.Errorf("Error setting reserved_peering_ranges: %s", err)
 	}
 
+	// Read the four consumer-side peering flags via the compute API. The
+	// servicenetworking services.projects.global.networks:get endpoint is
+	// reserved for service producers, so consumers can't use it; the same
+	// flags are exposed on the network's peering metadata, which the consumer
+	// owns.
+	if peerings, err := readConsumerPeerings(config, userAgent, networkFieldValue.Project, networkFieldValue.Name); err != nil {
+		log.Printf("[WARN] Failed to read network peerings for consumer-config flags: %s", err)
+	} else {
+		var matched *compute.NetworkPeering
+		for _, p := range peerings {
+			if p.Name == connection.Peering {
+				matched = p
+				break
+			}
+		}
+		if matched != nil {
+			if err := d.Set("import_custom_routes", matched.ImportCustomRoutes); err != nil {
+				return fmt.Errorf("Error setting import_custom_routes: %s", err)
+			}
+			if err := d.Set("export_custom_routes", matched.ExportCustomRoutes); err != nil {
+				return fmt.Errorf("Error setting export_custom_routes: %s", err)
+			}
+			if err := d.Set("import_subnet_routes_with_public_ip", matched.ImportSubnetRoutesWithPublicIp); err != nil {
+				return fmt.Errorf("Error setting import_subnet_routes_with_public_ip: %s", err)
+			}
+			if err := d.Set("export_subnet_routes_with_public_ip", matched.ExportSubnetRoutesWithPublicIp); err != nil {
+				return fmt.Errorf("Error setting export_subnet_routes_with_public_ip: %s", err)
+			}
+		}
+	}
+
 	return nil
+}
+
+// readConsumerPeerings fetches the consumer-side network and returns its
+// peerings. The four custom-route flags exposed on the connection live on
+// each peering object (compute.NetworkPeering), so reading them via the
+// compute API avoids the producer-only servicenetworking
+// services.projects.global.networks:get endpoint.
+func readConsumerPeerings(config *transport_tpg.Config, userAgent, project, network string) ([]*compute.NetworkPeering, error) {
+	clientCompute, err := compute.NewService(config.Context, option.WithHTTPClient(config.Client))
+	if err != nil {
+		return nil, err
+	}
+	clientCompute.UserAgent = userAgent
+
+	net, err := clientCompute.Networks.Get(project, network).Do()
+	if err != nil {
+		return nil, err
+	}
+	return net.Peerings, nil
 }
 
 func resourceServiceNetworkingConnectionUpdate(d *schema.ResourceData, meta interface{}) error {
@@ -310,6 +543,39 @@ func resourceServiceNetworkingConnectionUpdate(d *schema.ResourceData, meta inte
 			return err
 		}
 	}
+
+	// Update consumer-side custom-route flags via compute.networks.updatePeering
+	// when any of the four bool fields changed. These flags live on the
+	// network peering, not on the service-networking connection itself.
+	changed := map[string]bool{}
+	for _, f := range consumerConfigCustomRouteFields {
+		if d.HasChange(f) {
+			changed[f] = true
+		}
+	}
+	if len(changed) > 0 {
+		network := d.Get("network").(string)
+		networkFieldValue, err := tpgresource.ParseNetworkFieldValue(network, d, config)
+		if err != nil {
+			return errwrap.Wrapf("Failed to retrieve network field value, err: {{err}}", err)
+		}
+		peeringName, _ := d.Get("peering").(string)
+		if peeringName == "" {
+			// Fallback: look up the peering name (e.g. when state is fresh).
+			serviceNetworkingNetworkName, err := RetrieveServiceNetworkingNetworkName(d, config, network, userAgent)
+			if err != nil {
+				return errwrap.Wrapf("Failed to find Service Networking Connection, err: {{err}}", err)
+			}
+			peeringName, err = lookupConnectionPeering(config, userAgent, parentService, serviceNetworkingNetworkName, networkFieldValue.Project)
+			if err != nil {
+				return errwrap.Wrapf("Failed to look up peering for consumer-config update, err: {{err}}", err)
+			}
+		}
+		if err := updateConsumerPeeringFlags(d, config, userAgent, networkFieldValue.Project, networkFieldValue.Name, peeringName, changed, d.Timeout(schema.TimeoutUpdate)); err != nil {
+			return err
+		}
+	}
+
 	return resourceServiceNetworkingConnectionRead(d, meta)
 }
 
