@@ -185,6 +185,16 @@ deleted from the API if there are users other than cloudsqlsuperuser with access
 values are: "ABANDON", "DELETE". Defaults to "DELETE".`,
 				Default: "DELETE",
 			},
+			"deletion_protection": {
+				Type:     schema.TypeBool,
+				Optional: true,
+				Description: `Whether Terraform will be prevented from destroying the database. Defaults to false.
+When set to true, the database cannot be destroyed via 'terraform destroy' or by removing the resource from
+configuration; the operation will fail unless this field is first set to false in Terraform state.
+Note: this is a Terraform-side guard only; it does not propagate to the Cloud SQL API and is unrelated to
+the instance-level 'deletion_protection' field on 'google_sql_database_instance'.`,
+				Default: false,
+			},
 			"project": {
 				Type:     schema.TypeString,
 				Optional: true,
@@ -394,6 +404,11 @@ func resourceSQLDatabaseRead(d *schema.ResourceData, meta interface{}) error {
 			return fmt.Errorf("Error setting deletion_policy: %s", err)
 		}
 	}
+	if _, ok := d.GetOkExists("deletion_protection"); !ok {
+		if err := d.Set("deletion_protection", false); err != nil {
+			return fmt.Errorf("Error setting deletion_protection: %s", err)
+		}
+	}
 	if err := d.Set("project", project); err != nil {
 		return fmt.Errorf("Error reading Database: %s", err)
 	}
@@ -573,6 +588,9 @@ func resourceSQLDatabaseDelete(d *schema.ResourceData, meta interface{}) error {
 	}
 
 	headers := make(http.Header)
+	if d.Get("deletion_protection").(bool) {
+		return fmt.Errorf("cannot destroy google_sql_database %q: deletion_protection is enabled. Set deletion_protection to false and run `terraform apply` before destroying.", d.Id())
+	}
 	if deletionPolicy := d.Get("deletion_policy"); deletionPolicy == "ABANDON" {
 		// Allows for database to be abandoned without deletion to avoid deletion failing
 		// for Postgres databases in some circumstances due to existing SQL users
@@ -627,6 +645,9 @@ func resourceSQLDatabaseImport(d *schema.ResourceData, meta interface{}) ([]*sch
 	// Explicitly set virtual fields to default values on import
 	if err := d.Set("deletion_policy", "DELETE"); err != nil {
 		return nil, fmt.Errorf("Error setting deletion_policy: %s", err)
+	}
+	if err := d.Set("deletion_protection", false); err != nil {
+		return nil, fmt.Errorf("Error setting deletion_protection: %s", err)
 	}
 
 	return []*schema.ResourceData{d}, nil
