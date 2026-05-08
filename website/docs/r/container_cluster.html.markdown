@@ -750,7 +750,8 @@ This block also contains several computed attributes, documented below.
 <a name="nested_advanced_datapath_observability_config"></a>The `advanced_datapath_observability_config` block supports:
 
 * `enable_metrics` - (Required) Whether or not to enable advanced datapath metrics.
-* `enable_relay` - (Required) Whether or not Relay is enabled.
+* `relay_mode` - (Optional) Mode used to make Relay available. Supported values are `RELAY_MODE_UNSPECIFIED`, `DISABLED`, `INTERNAL_VPC_LB`, and `EXTERNAL_LB`. Conflicts with `enable_relay`.
+* `enable_relay` - (Optional, Deprecated) Whether or not Relay is enabled. Use `relay_mode` instead. `enable_relay = true` is equivalent to `relay_mode = "INTERNAL_VPC_LB"`, `enable_relay = false` is equivalent to `relay_mode = "DISABLED"`. Conflicts with `relay_mode`.
 
 <a name="nested_maintenance_policy"></a>The `maintenance_policy` block supports:
 * `daily_maintenance_window` - (Optional) structure documented below.
