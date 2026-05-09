@@ -224,7 +224,10 @@ The `browser_key_restrictions` block supports:
     
 * `allowed_referrers` -
   (Required)
-  A list of regular expressions for the referrer URLs that are allowed to make API calls with this key.
+  A list of HTTP referrer URLs that are allowed to call the API with this key. Use `*` for wildcard
+  subdomains (e.g. `https://*.example.com`); these are website patterns, not regular expressions.
+  See [Adding HTTP restrictions](https://cloud.google.com/docs/authentication/api-keys#adding_http_restrictions)
+  for the accepted formats.
     
 The `ios_key_restrictions` block supports:
     
