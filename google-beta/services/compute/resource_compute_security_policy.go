@@ -785,6 +785,42 @@ func rulesCustomizeDiff(_ context.Context, diff *schema.ResourceDiff, _ interfac
 	return nil
 }
 
+// validateSecurityPolicyRules enforces server-side invariants on the rule set
+// that the GCP Compute API only surfaces as a 400 mid-apply (see issue
+// #21186). Currently checks: rate_limit_options.exceed_action == "redirect"
+// must come with exceed_redirect_options, and vice-versa. Called from
+// Create/Update before the API request because the Set/TypeList nesting
+// shape makes per-rule sibling-field validation impossible at CustomizeDiff
+// time (the inner block's typed map is nil during diff).
+func validateSecurityPolicyRules(rules []interface{}) error {
+	for _, raw := range rules {
+		rule, ok := raw.(map[string]interface{})
+		if !ok {
+			continue
+		}
+		priority := int64(rule["priority"].(int))
+		rloRaw, _ := rule["rate_limit_options"].([]interface{})
+		if len(rloRaw) == 0 || rloRaw[0] == nil {
+			continue
+		}
+		rlo, ok := rloRaw[0].(map[string]interface{})
+		if !ok {
+			continue
+		}
+		exceedAction, _ := rlo["exceed_action"].(string)
+		exceedRedirRaw, _ := rlo["exceed_redirect_options"].([]interface{})
+		hasRedir := len(exceedRedirRaw) > 0 && exceedRedirRaw[0] != nil
+
+		if exceedAction == "redirect" && !hasRedir {
+			return fmt.Errorf("rule with priority %d: rate_limit_options.exceed_action is \"redirect\" but rate_limit_options.exceed_redirect_options is not set; the redirect target (type and, for EXTERNAL_302, target URL) must be specified", priority)
+		}
+		if exceedAction != "" && exceedAction != "redirect" && hasRedir {
+			return fmt.Errorf("rule with priority %d: rate_limit_options.exceed_redirect_options is set but rate_limit_options.exceed_action is %q (expected \"redirect\"); exceed_redirect_options can only be specified when exceed_action = \"redirect\"", priority, exceedAction)
+		}
+	}
+	return nil
+}
+
 func resourceComputeSecurityPolicyCreate(d *schema.ResourceData, meta interface{}) error {
 	config := meta.(*transport_tpg.Config)
 	userAgent, err := tpgresource.GenerateUserAgentString(d, config.UserAgent)
@@ -808,7 +844,11 @@ func resourceComputeSecurityPolicyCreate(d *schema.ResourceData, meta interface{
 	}
 
 	if v, ok := d.GetOk("rule"); ok {
-		securityPolicy.Rules = expandSecurityPolicyRules(v.(*schema.Set).List())
+		ruleList := v.(*schema.Set).List()
+		if err := validateSecurityPolicyRules(ruleList); err != nil {
+			return err
+		}
+		securityPolicy.Rules = expandSecurityPolicyRules(ruleList)
 	}
 
 	if v, ok := d.GetOk("advanced_options_config"); ok {
@@ -1048,6 +1088,10 @@ func resourceComputeSecurityPolicyUpdate(d *schema.ResourceData, meta interface{
 		o, n := d.GetChange("rule")
 		oSet := o.(*schema.Set)
 		nSet := n.(*schema.Set)
+
+		if err := validateSecurityPolicyRules(nSet.List()); err != nil {
+			return err
+		}
 
 		oPriorities := map[int64]bool{}
 		nPriorities := map[int64]bool{}
