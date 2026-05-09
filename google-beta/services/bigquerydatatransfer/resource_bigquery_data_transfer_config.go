@@ -235,6 +235,19 @@ https://cloud.google.com/bigquery-transfer/docs/cloud-storage-transfer#bq
 **NOTE** : If you are attempting to update a parameter that cannot be updated (due to api limitations) [please force recreation of the resource](https://www.terraform.io/cli/state/taint#forcing-re-creation-of-resources).`,
 				Elem: &schema.Schema{Type: schema.TypeString},
 			},
+			"authorization_code": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Description: `Optional OAuth2 authorization code to use with this transfer configuration. This is
+required only if 'transferConfig.dataSourceId' is 'youtube_channel' and new credentials
+are needed, as indicated by 'CheckValidCreds'. In order to obtain authorization_code,
+make a request to the following URL:
+'https://bigquery.cloud.google.com/datatransfer/oauthz/auth?redirect_uri=urn:ietf:wg:oauth:2.0:oob&response_type=authorization_code&client_id=client_id&scope=data_source_scopes'.
+The application would then need to exchange the authorization_code for refresh and access
+tokens. This field is not stored in Terraform state and is write-only.`,
+				Sensitive: true,
+				Default:   "",
+			},
 			"data_refresh_window_days": {
 				Type:     schema.TypeInt,
 				Optional: true,
@@ -397,6 +410,21 @@ be created with this service account credentials. It requires that
 requesting user calling this API has permissions to act as this service account.`,
 				Default: "",
 			},
+			"version_info": {
+				Type:     schema.TypeString,
+				Optional: true,
+				Description: `Optional version info. This is required only if
+'dataSourceId' is one of: 'play', 'doubleclick', 'adwords', 'youtube_channel',
+'youtube_content_owner'. In order to obtain authorization_code, make a request to
+the following URL:
+'https://bigquery.cloud.google.com/datatransfer/oauthz/auth?redirect_uri=urn:ietf:wg:oauth:2.0:oob&response_type=version_info&client_id=client_id&scope=data_source_scopes'.
+The application would then need to exchange the version_info, which can be a one-time
+use [version info value], to obtain an access_token and a refresh_token. This field is
+not stored in Terraform state and is write-only; an empty string in state means no token
+will be sent on the next update.`,
+				Sensitive: true,
+				Default:   "",
+			},
 			"name": {
 				Type:     schema.TypeString,
 				Computed: true,
@@ -497,7 +525,7 @@ func resourceBigqueryDataTransferConfigCreate(d *schema.ResourceData, meta inter
 		return err
 	}
 
-	url, err := tpgresource.ReplaceVars(d, config, fmt.Sprintf("%s%s", transport_tpg.BaseUrl(Product, config), "projects/{{project}}/locations/{{location}}/transferConfigs?serviceAccountName={{service_account_name}}"))
+	url, err := tpgresource.ReplaceVars(d, config, fmt.Sprintf("%s%s", transport_tpg.BaseUrl(Product, config), "projects/{{project}}/locations/{{location}}/transferConfigs?serviceAccountName={{service_account_name}}&versionInfo={{version_info}}&authorizationCode={{authorization_code}}"))
 	if err != nil {
 		return err
 	}
@@ -746,7 +774,7 @@ func resourceBigqueryDataTransferConfigUpdate(d *schema.ResourceData, meta inter
 		return err
 	}
 
-	url, err := tpgresource.ReplaceVars(d, config, fmt.Sprintf("%s%s", transport_tpg.BaseUrl(Product, config), "{{name}}?serviceAccountName={{service_account_name}}"))
+	url, err := tpgresource.ReplaceVars(d, config, fmt.Sprintf("%s%s", transport_tpg.BaseUrl(Product, config), "{{name}}?serviceAccountName={{service_account_name}}&versionInfo={{version_info}}&authorizationCode={{authorization_code}}"))
 	if err != nil {
 		return err
 	}
