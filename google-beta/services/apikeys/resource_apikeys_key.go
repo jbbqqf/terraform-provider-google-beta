@@ -207,7 +207,7 @@ func ApikeysKeyRestrictionsBrowserKeyRestrictionsSchema() *schema.Resource {
 			"allowed_referrers": {
 				Type:        schema.TypeList,
 				Required:    true,
-				Description: "A list of regular expressions for the referrer URLs that are allowed to make API calls with this key.",
+				Description: "A list of HTTP referrer URLs that are allowed to call the API with this key. Use `*` for wildcard subdomains (e.g. `https://*.example.com`); these are website patterns, not regular expressions. See https://cloud.google.com/docs/authentication/api-keys#adding_http_restrictions for the accepted formats.",
 				Elem:        &schema.Schema{Type: schema.TypeString},
 			},
 		},
