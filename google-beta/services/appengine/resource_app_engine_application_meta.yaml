@@ -1,5 +1,3 @@
-# Copyright IBM Corp. 2014, 2026
-# SPDX-License-Identifier: MPL-2.0
 resource: 'google_app_engine_application'
 generation_type: 'handwritten'
 api_service_name: 'appengine.googleapis.com'
@@ -22,6 +20,7 @@ fields:
   - api_field: 'locationId'
   - api_field: 'name'
   - field: 'project'
+  - api_field: 'serviceAccount'
   - api_field: 'servingStatus'
   - api_field: 'sslPolicy'
   - field: 'url_dispatch_rule.domain'
